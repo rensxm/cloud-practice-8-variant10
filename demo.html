@@ -1,86 +1,131 @@
 <!doctype html>
 <html lang="kk">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Файлдар</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudFiles — Файлдар тізілімі</title>
 <style>
-body{font:17px/1.5 system-ui,sans-serif;max-width:880px;margin:36px auto;padding:0 20px;color:#17202a;background:#f5f7fa}
-h1{font-size:28px;margin-bottom:8px}p{margin:8px 0 20px}section{background:white;padding:20px;margin:16px 0;border:1px solid #d7dee7;border-radius:8px}
-label{display:inline-block;margin:4px 12px 12px 0}input{display:block;padding:8px;font:inherit;max-width:240px;border:1px solid #aeb9c5;border-radius:4px}
-button{font:inherit;padding:9px 14px;background:#154e8a;color:white;border:0;border-radius:4px;cursor:pointer;margin-right:10px}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 Consolas,monospace;background:#101b2a;color:#e8f0fa;padding:18px;border-radius:6px}
-#status{font-weight:700}a{color:#154e8a}
-table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid #d7dee7;overflow-wrap:anywhere}td button{font-size:14px;padding:5px 9px}button:disabled{opacity:.6}h2{font-size:22px}
+*{box-sizing:border-box}body{margin:0;background:#edf3f6;color:#16283c;font:16px system-ui}header{background:#12304a}nav,main{max-width:1120px;margin:auto;padding:16px 24px}nav{display:flex;gap:20px;align-items:center}nav a{color:white;text-decoration:none}nav strong{margin-right:auto}main{padding-top:36px}h1{font-size:clamp(2rem,5vw,3rem);margin:0}h2{font-size:1.2rem;margin:0}.intro{color:#466075;margin:8px 0 24px}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:18px;align-items:start}section{background:white;border:1px solid #d7e2ea;border-radius:16px;padding:18px;min-width:0}.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}label{display:block;margin:14px 0 5px;font-weight:650}input,button{font:inherit;border-radius:8px;padding:8px 10px}input{width:100%;border:1px solid #aebfcd}button{cursor:pointer;color:white;background:#08735e;border:1px solid transparent}button.secondary{background:#edf3f6;color:#12304a;border-color:#d7e2ea}button:disabled{opacity:.55;cursor:wait}.actions{margin-top:16px}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.875rem}th,td{padding:8px;text-align:left;border-bottom:1px solid #d7e2ea;overflow-wrap:anywhere}th{background:#edf3f6}.table{overflow:auto}[hidden]{display:none!important}[aria-invalid=true]{border-color:#a32132}.error{color:#a32132}.success{color:#08735e}.status:empty{display:none}@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}nav,main{padding-inline:14px}section{padding:14px}}
 </style>
-<h1>Файлдар</h1>
-<section>
-<button id="health">Қызмет күйі</button>
-<button id="database">База күйі</button>
-</section>
-<section>
-<button id="all">Файлдар тізімі</button>
-<label>Файл нөмірі<input id="file-id" type="number" value="1" min="1"></label>
-<button id="one">Файлды ашу</button>
-<p id="count">Тізімді ашу үшін «Файлдар тізімі» батырмасын басыңыз.</p>
-<table id="file-table" hidden><thead><tr><th>ID</th><th>Атауы</th><th>Файл түрі</th><th>Байт</th><th>Әрекет</th></tr></thead><tbody id="rows"></tbody></table>
-</section>
-<section>
-<h2>Файл мәліметтері</h2>
-<p>Тізімнен файлды таңдаңыз немесе оның нөмірін енгізіңіз.</p>
-<label>Атауы<input id="name" placeholder="Файл атауы"></label>
-<label>Файл түрі<input id="type" value="text/plain"></label>
-<label>Көлемі, байт<input id="size" type="number" value="2048" min="0"></label>
-<button id="add">Қосу</button>
-<button id="update">Өзгерістерді сақтау</button>
-</section>
-<section aria-live="polite">
-<p id="request"></p>
-<p id="status">Файлды таңдаңыз немесе жаңа мәлімет қосыңыз.</p>
-<pre id="result">{}</pre>
-</section>
+<header><nav aria-label="Негізгі мәзір"><strong><a href="#main">CloudFiles</a></strong><a href="#files">Файлдар</a><a href="#editor">Жазба қосу</a></nav></header>
+<main id="main">
+<h1>Файлдар тізілімі</h1><p class="intro">Файл атауын, түрін және көлемін тіркеңіз.</p>
+<div class="layout">
+<section id="files" aria-labelledby="files-title"><div class="bar"><h2 id="files-title">Файлдар</h2><button type="button" class="secondary" id="reload">Жаңарту</button></div>
+<p class="status" role="status" id="list-status">Жүктелуде…</p>
+<div class="table" id="table-wrap" hidden><table><thead><tr><th scope="col">Атауы</th><th scope="col">MIME түрі</th><th scope="col">Байт</th><th scope="col">Әрекет</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section id="editor" aria-labelledby="form-title"><h2 id="form-title">Жаңа жазба</h2>
+<form id="form" novalidate>
+<label for="file-name">Файл атауы</label><input id="file-name" required maxlength="255" placeholder="есеп.pdf" aria-describedby="form-status">
+<label for="file-type">MIME түрі</label><input id="file-type" required maxlength="127" placeholder="application/pdf" aria-describedby="form-status">
+<label for="file-size">Көлемі (байт)</label><input id="file-size" required type="number" min="0" max="2147483647" step="1" inputmode="numeric" placeholder="8192" aria-describedby="form-status">
+<div class="actions"><button id="save" type="submit">Қосу</button> <button id="cancel" class="secondary" type="button" hidden>Бас тарту</button></div><p class="status" role="status" id="form-status"></p></form></section></div></main>
 <script>
-async function send(method,path,data){
-  document.getElementById('request').textContent=method+' '+path;
-  document.getElementById('status').textContent='Сұраныс орындалып жатыр…';
-  try{
-    const options={method};
-    if(data){options.headers={'Content-Type':'application/json'};options.body=JSON.stringify(data);}
-    const response=await fetch(path,options);
-    const body=await response.json();
-    document.getElementById('status').textContent='HTTP '+response.status+' '+(response.ok?'— сәтті орындалды':'— сұраныс орындалмады');
-    document.getElementById('result').textContent=JSON.stringify(body,null,2);
-    if(response.ok && Array.isArray(body)) renderRows(body);
-    if(response.ok && method==='POST') document.getElementById('file-id').value=body.id;
-    return {status:response.status,body};
-  }catch(error){document.getElementById('status').textContent='Серверге қосылу мүмкін болмады';}
+'use strict';
+const byId = id => document.getElementById(id);
+const form = byId('form');
+const rows = byId('rows');
+const reload = byId('reload');
+const save = byId('save');
+const cancel = byId('cancel');
+const fields = ['file-name', 'file-type', 'file-size'].map(byId);
+const [nameField, typeField, sizeField] = fields;
+let editing = null;
+let saving = false;
+let latestLoad = 0;
+function status(id, message, state = '') {
+  const element = byId(id);
+  element.textContent = message;
+  element.className = 'status ' + state;
 }
-function renderRows(files){
-  const rows=document.getElementById('rows'); rows.replaceChildren();
-  document.getElementById('file-table').hidden=false;
-  document.getElementById('count').textContent='Барлығы: '+files.length+' жазба. Өзгерту үшін «Таңдау» батырмасын басыңыз.';
-  for(const f of files){
-    const tr=document.createElement('tr');
-    for(const value of [f.id,f.name,f.content_type,f.size_bytes]){
-      const td=document.createElement('td');td.textContent=String(value);tr.append(td);
-    }
-    const td=document.createElement('td'),b=document.createElement('button');b.textContent='Таңдау';
-    b.onclick=()=>{document.getElementById('file-id').value=f.id;document.getElementById('name').value=f.name;document.getElementById('type').value=f.content_type;document.getElementById('size').value=f.size_bytes;};
-    td.append(b);tr.append(td);rows.append(tr);
+async function api(suffix = '', options) {
+  let reply;
+  try { reply = await fetch('/api/files' + suffix, options); }
+  catch { throw new Error('Желімен байланыс үзілді. Қайта көріңіз.'); }
+  if (!reply.ok) {
+    const messages = {400:'Өрістерді тексеріңіз.',404:'Жазба табылмады. Тізімді жаңартыңыз.',409:'Мұндай атауы бар файл тіркелген.'};
+    throw new Error(messages[reply.status] || 'Сервер қатесі. Кейін қайта көріңіз.');
+  }
+  return reply.json();
+}
+function setMode(file = null) {
+  form.reset();
+  fields.forEach(input => input.removeAttribute('aria-invalid'));
+  status('form-status', '');
+  editing = file?.id ?? null;
+  byId('form-title').textContent = file ? 'Жазбаны өңдеу' : 'Жаңа жазба';
+  save.textContent = file ? 'Сақтау' : 'Қосу';
+  cancel.hidden = !file;
+  if (file) {
+    nameField.value = file.name;
+    typeField.value = file.content_type;
+    sizeField.value = file.size_bytes;
+    nameField.focus();
   }
 }
-document.getElementById('all').onclick=()=>send('GET','/api/files');
-document.getElementById('one').onclick=()=>send('GET','/api/files/'+encodeURIComponent(document.getElementById('file-id').value));
-document.getElementById('health').onclick=()=>send('GET','/health');
-document.getElementById('database').onclick=()=>send('GET','/health/db');
-document.getElementById('add').onclick=()=>send('POST','/api/files',{
-  name:document.getElementById('name').value,
-  content_type:document.getElementById('type').value,
-  size_bytes:Number(document.getElementById('size').value)
+async function load() {
+  const loadId = ++latestLoad;
+  reload.disabled = true;
+  status('list-status', 'Жүктелуде…');
+  try {
+    const files = await api();
+    if (loadId !== latestLoad) return;
+    rows.replaceChildren();
+    for (const file of files) {
+      const row = rows.insertRow();
+      for (const value of [file.name, file.content_type, file.size_bytes]) row.insertCell().textContent = value;
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'secondary';
+      edit.textContent = 'Өңдеу';
+      edit.setAttribute('aria-label', file.name + ' жазбасын өңдеу');
+      edit.addEventListener('click', () => { if (!saving) setMode(file); });
+      row.insertCell().append(edit);
+    }
+    byId('table-wrap').hidden = !files.length;
+    status('list-status', files.length ? '' : 'Тізім бос. Жаңа жазба қосыңыз.');
+  } catch (error) {
+    if (loadId === latestLoad) status('list-status', error.message, 'error');
+  } finally { if (loadId === latestLoad) reload.disabled = false; }
+}
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (saving) return;
+  const name = nameField.value.trim();
+  const content_type = typeField.value.trim();
+  const size_bytes = sizeField.valueAsNumber;
+  const errors = [
+    !name || name.length > 255 ? 'Файл атауына 1–255 таңба енгізіңіз.' : '',
+    !content_type || content_type.length > 127 ? 'MIME түріне 1–127 таңба енгізіңіз.' : '',
+    !Number.isInteger(size_bytes) || size_bytes < 0 || size_bytes > 2147483647 ? 'Көлемі 0–2147483647 аралығындағы бүтін сан болуы керек.' : ''
+  ];
+  fields.forEach((field, index) => field.setAttribute('aria-invalid', String(Boolean(errors[index]))));
+  const invalid = errors.findIndex(Boolean);
+  if (invalid >= 0) {
+    status('form-status', errors.filter(Boolean).join(' '), 'error');
+    fields[invalid].focus();
+    return;
+  }
+  const updating = editing !== null;
+  saving = save.disabled = cancel.disabled = true;
+  fields.forEach(input => { input.readOnly = true; });
+  status('form-status', 'Сақталуда…');
+  try {
+    await api(updating ? '/' + encodeURIComponent(editing) : '', {
+      method: updating ? 'PUT' : 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({name, content_type, size_bytes})
+    });
+    setMode();
+    status('form-status', updating ? 'Өзгерістер сақталды.' : 'Жаңа жазба қосылды.', 'success');
+    await load();
+  } catch (error) { status('form-status', error.message, 'error'); }
+  finally {
+    saving = save.disabled = cancel.disabled = false;
+    fields.forEach(input => { input.readOnly = false; });
+  }
 });
-document.getElementById('update').onclick=()=>send('PUT','/api/files/'+encodeURIComponent(document.getElementById('file-id').value),{
-  name:document.getElementById('name').value,
-  content_type:document.getElementById('type').value,
-  size_bytes:Number(document.getElementById('size').value)
-});
+fields.forEach(input => input.addEventListener('input', () => input.removeAttribute('aria-invalid')));
+reload.addEventListener('click', load);
+cancel.addEventListener('click', () => {setMode(); nameField.focus();});
+load();
 </script>
 </html>
